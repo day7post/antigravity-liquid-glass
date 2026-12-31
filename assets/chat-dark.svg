@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <style>
+      .ambient-left { transform-origin: 220px 360px; animation: pulseLeft 20s ease-in-out infinite alternate; }
+      .ambient-right { transform-origin: 1380px 640px; animation: pulseRight 24s ease-in-out infinite alternate; }
+      .corner-pet { transform-origin: 1470px 855px; animation: cornerBob 3.8s ease-in-out infinite; }
+      .corner-eyes { transform-origin: 1470px 855px; animation: cornerBlink 5.6s infinite; }
+      .corner-bub { animation: cornerRise 7s ease-in-out infinite; }
+      @keyframes pulseLeft {
+        0% { transform: translate3d(-24px, -28px, 0) scale(1); }
+        100% { transform: translate3d(34px, 38px, 0) scale(1.08); }
+      }
+      @keyframes pulseRight {
+        0% { transform: translate3d(26px, 22px, 0) scale(1.05); }
+        100% { transform: translate3d(-30px, -32px, 0) scale(0.95); }
+      }
+      @keyframes cornerBob {
+        0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+        50% { transform: translate3d(0, -11px, 0) rotate(2deg); }
+      }
+      @keyframes cornerBlink {
+        0%, 46%, 50%, 100% { transform: scaleY(1); }
+        48% { transform: scaleY(0.12); }
+      }
+      @keyframes cornerRise {
+        0% { transform: translate3d(0, 6px, 0) scale(0.8); opacity: 0; }
+        30% { opacity: 0.65; }
+        100% { transform: translate3d(-12px, -54px, 0) scale(1.15); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ambient-left, .ambient-right, .corner-pet, .corner-eyes, .corner-bub { animation: none !important; }
+      }
+    </style>
+
+    <radialGradient id="chatCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.17"/>
+      <stop offset="55%" stop-color="#0284C7" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chatViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#4F46E5" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edgeLens" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0.04"/>
+    </linearGradient>
+    <radialGradient id="miniPetDark" cx="35%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.18"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#070B14"/>
+
+  <g class="ambient-left">
+    <ellipse cx="190" cy="260" rx="460" ry="340" fill="url(#chatCyan)"/>
+    <rect x="-80" y="140" width="320" height="520" rx="160" fill="url(#edgeLens)" stroke="#7DD3FC" stroke-opacity="0.13" stroke-width="1.2"/>
+  </g>
+
+  <g class="ambient-right">
+    <ellipse cx="1410" cy="720" rx="480" ry="360" fill="url(#chatViolet)"/>
+    <rect x="1360" y="340" width="320" height="520" rx="160" fill="url(#edgeLens)" stroke="#C4B5FD" stroke-opacity="0.13" stroke-width="1.2"/>
+  </g>
+
+  <!-- Subtle corner Liquid Glass Pet in outer right margin (never overlaps chatColumn prose) -->
+  <g class="corner-pet">
+    <circle class="corner-bub" cx="1432" cy="798" r="7" fill="#BAE6FD" fill-opacity="0.16" stroke="#BAE6FD" stroke-opacity="0.4" stroke-width="1"/>
+    <path d="M 1436 838 L 1429 810 Q 1428 805 1434 808 L 1454 823 Z" fill="url(#miniPetDark)" stroke="#BAE6FD" stroke-opacity="0.36" stroke-width="1.4"/>
+    <path d="M 1504 838 L 1511 810 Q 1512 805 1506 808 L 1486 823 Z" fill="url(#miniPetDark)" stroke="#BAE6FD" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="1426" y="820" width="88" height="70" rx="35" fill="url(#miniPetDark)" stroke="#BAE6FD" stroke-opacity="0.42" stroke-width="1.5"/>
+    <g class="corner-eyes">
+      <circle cx="1454" cy="854" r="4.2" fill="#BAE6FD" opacity="0.44"/>
+      <circle cx="1486" cy="854" r="4.2" fill="#BAE6FD" opacity="0.44"/>
+    </g>
+    <path d="M 1464 861 Q 1467 865 1470 861 Q 1473 865 1476 861" fill="none" stroke="#BAE6FD" stroke-opacity="0.44" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+</svg>
