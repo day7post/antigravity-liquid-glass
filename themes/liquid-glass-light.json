@@ -1,0 +1,62 @@
+{
+  "id": "liquid-glass-light",
+  "label": "Liquid Glass",
+  "mode": "light",
+  "seeds": {
+    "background": "#EEF4FB",
+    "foreground": "#0C1A2E",
+    "primary": "#0066B2",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#00528C",
+    "sidebar": "#FFFFFFB8",
+    "card": "#FFFFFFA3",
+    "homeGlow": "#38BDF833",
+    "border": "#0F294221",
+    "cardBorder": "#0284C738",
+    "sidebarStrong": "#FFFFFFEB",
+    "cardStrong": "#FFFFFFE0",
+    "borderStrong": "#0F294240",
+    "cardBorderStrong": "#0284C766",
+    "link": "#005FA6",
+    "success": "#067647",
+    "warning": "#854D00",
+    "error": "#BE1839"
+  },
+  "syntax": {
+    "comment": "#526884",
+    "punctuation": "#415875",
+    "property": "#005A9E",
+    "deleted": "#BE1839",
+    "inserted": "#067647",
+    "tag": "#AD1D5D",
+    "constant": "#804400",
+    "number": "#8A4100",
+    "string": "#066E49",
+    "attrName": "#4A3BA8",
+    "builtin": "#006494",
+    "operator": "#005E8A",
+    "variable": "#122640",
+    "attrValue": "#086B47",
+    "keyword": "#1D4ED8",
+    "function": "#0062A8",
+    "className": "#5B21B6",
+    "regex": "#A61E4D"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-light.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    },
+    "chat": {
+      "src": "assets/chat-light.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    },
+    "chatColumn": {
+      "src": "assets/chat-column-light.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    }
+  }
+}
