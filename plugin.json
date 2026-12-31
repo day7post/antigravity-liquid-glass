@@ -1,0 +1,21 @@
+{
+  "name": "liquid-glass",
+  "displayName": "Liquid Glass UI",
+  "version": "1.0.0",
+  "author": {
+    "name": "day7post",
+    "url": "https://github.com/day7post"
+  },
+  "homepage": "https://github.com/day7post/antigravity-liquid-glass",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/day7post/antigravity-liquid-glass.git"
+  },
+  "description": "Apple-inspired Liquid Glass UI themes (Dark & Light) for Google Antigravity with translucent glass surfaces, specular refraction rims, prismatic syntax colors, and GPU-composited caustic SVG wallpapers.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show me a side-by-side code snippet to preview the Liquid Glass syntax colors",
+    "Tune the Liquid Glass card translucency or accent glow",
+    "Create a standalone web demo with live SVG feDisplacementMap Liquid Glass lenses"
+  ]
+}
