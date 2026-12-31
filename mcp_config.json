@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "liquid-glass-pet": {
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/server/liquid_glass_mcp.py",
+        "--data-dir",
+        "${PLUGIN_DATA}"
+      ]
+    }
+  }
+}
