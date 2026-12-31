@@ -1,0 +1,52 @@
+{
+  "id": "liquid-glass-clean-dark",
+  "label": "Liquid Glass Clean",
+  "mode": "dark",
+  "seeds": {
+    "background": "#070B14",
+    "foreground": "#ECF4FF",
+    "primary": "#5CE1FF",
+    "primaryForeground": "#04131D",
+    "codeForeground": "#9BE8FF",
+    "sidebar": "#0B1324BF",
+    "card": "#13223D85",
+    "homeGlow": "#5CE1FF38",
+    "border": "#B8E8FF29",
+    "cardBorder": "#E0F6FF47",
+    "sidebarStrong": "#0A1120EB",
+    "cardStrong": "#101C33D9",
+    "borderStrong": "#CBEFFF4D",
+    "cardBorderStrong": "#E8F8FF73",
+    "link": "#6AE3FF",
+    "success": "#4AE8A5",
+    "warning": "#FFC861",
+    "error": "#FF8FA5"
+  },
+  "syntax": {
+    "comment": "#839DC0",
+    "punctuation": "#9EB7D8",
+    "property": "#9ED8FF",
+    "deleted": "#FF8FA5",
+    "inserted": "#4AE8A5",
+    "tag": "#FF9EC4",
+    "constant": "#FFD08A",
+    "number": "#FFB870",
+    "string": "#7AF0C7",
+    "attrName": "#B4C6FF",
+    "builtin": "#68D8FF",
+    "operator": "#74E8FF",
+    "variable": "#E2EEFF",
+    "attrValue": "#8AF2CD",
+    "keyword": "#8EC5FF",
+    "function": "#6AE3FF",
+    "className": "#C9B3FF",
+    "regex": "#FF9EC7"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    }
+  }
+}
