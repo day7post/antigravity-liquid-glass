@@ -1161,8 +1161,115 @@ function boot() {
 
   requestAnimationFrame(frame);
 
+  const rtInput = document.getElementById("rtInput");
+  const rtStartBtn = document.getElementById("rtStartBtn");
+  const rtReplyBtn = document.getElementById("rtReplyBtn");
+  const rtClearBtn = document.getElementById("rtClearBtn");
+  const rtFeed = document.getElementById("rtFeed");
+  const rtBridgeStatus = document.getElementById("rtBridgeStatus");
+  let rtBusy = false;
+
+  function renderRoundtable(rt) {
+    if (!rtFeed || !rt) return;
+    if (rtBridgeStatus && typeof rt.clawdBridgeOnline === "boolean") {
+      rtBridgeStatus.textContent = rt.clawdBridgeOnline ? "Clawd on Desk 联动在线" : "本地独立群聊模式";
+    }
+    const msgs = Array.isArray(rt.messages) ? rt.messages : [];
+    rtFeed.textContent = "";
+    if (!msgs.length) {
+      const empty = document.createElement("div");
+      empty.className = "rt-msg";
+      empty.style.opacity = "0.75";
+      empty.textContent = "输入话题点击「发起多 AI 互聊」，让大肥鱼、小克、哈希仙人、星灵互相讨论。";
+      rtFeed.appendChild(empty);
+      return;
+    }
+    for (const m of msgs) {
+      const box = document.createElement("div");
+      box.className = "rt-msg";
+      const spInfo = AI_MASCOT_CATALOG[m.speaker];
+      if (spInfo) box.style.borderLeft = `3px solid ${spInfo.accent}`;
+      const head = document.createElement("div");
+      head.className = "rt-msg-head";
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = m.name || m.speaker || "AI";
+      if (spInfo) nameSpan.style.color = spInfo.accent;
+      const engSpan = document.createElement("span");
+      engSpan.className = "rt-engine";
+      engSpan.textContent = m.engine || "";
+      head.append(nameSpan, engSpan);
+      const body = document.createElement("div");
+      body.textContent = m.text || "";
+      box.append(head, body);
+      rtFeed.appendChild(box);
+    }
+    rtFeed.scrollTop = rtFeed.scrollHeight;
+    const latest = msgs[msgs.length - 1];
+    if (latest && latest.speaker && latest.speaker !== "user") {
+      for (const act of actors.values()) {
+        if (act.species === latest.speaker) {
+          act.state = "celebrate";
+          sayBubble(act, latest.text.slice(0, 26), 4.0);
+          spawnParticles("heart", 4, act.x, act.y - 32, AI_MASCOT_CATALOG[act.species]?.accent);
+        }
+      }
+    }
+  }
+
+  async function triggerRoundtable(mode) {
+    if (rtBusy) return;
+    const txt = (rtInput?.value || "").trim();
+    const speakers = [...new Set(state.roster.map((p) => p.species))];
+    if (speakers.length < 2) {
+      for (const id of ["deepseek", "claude", "openai"]) {
+        if (!speakers.includes(id)) speakers.push(id);
+        if (speakers.length >= 2) break;
+      }
+    }
+    if (!mcpConnected || !mcpApp) {
+      updateHud("请在 Antigravity 内打开面板以调用本机多 AI 互聊引擎");
+      return;
+    }
+    const caps = mcpApp.getHostCapabilities?.() || {};
+    if (!caps.serverTools) return;
+    rtBusy = true;
+    if (rtStartBtn) rtStartBtn.disabled = true;
+    if (rtReplyBtn) rtReplyBtn.disabled = true;
+    updateHud("正在调度本机多个真实 AI 轮流发言并联动桌面宠物...");
+    try {
+      const args = mode === "reply"
+        ? { speakers, rounds: 1, userMessage: txt || "请继续补充并互相点评！" }
+        : { topic: txt || "聊聊如何打造零重叠、高颜值的液态玻璃 AI 桌面伴侣", speakers, rounds: 1, reset: mode === "start" };
+      const res = await mcpApp.callServerTool({ name: "ai_group_chat", arguments: args });
+      if (res?.structuredContent?.roundtable) {
+        renderRoundtable(res.structuredContent.roundtable);
+        if (rtInput) rtInput.value = "";
+        updateHud("多 AI 本轮互聊完成！");
+      }
+    } catch {
+      updateHud("多 AI 调度超时，请重试或精简在场人数");
+    } finally {
+      rtBusy = false;
+      if (rtStartBtn) rtStartBtn.disabled = false;
+      if (rtReplyBtn) rtReplyBtn.disabled = false;
+    }
+  }
+
+  rtStartBtn?.addEventListener("click", () => triggerRoundtable("start"));
+  rtReplyBtn?.addEventListener("click", () => triggerRoundtable("reply"));
+  rtClearBtn?.addEventListener("click", async () => {
+    renderRoundtable({ messages: [] });
+    if (mcpConnected && mcpApp?.getHostCapabilities?.()?.serverTools) {
+      await mcpApp.callServerTool({ name: "ai_group_chat", arguments: { reset: true, topic: "", rounds: 1 } }).catch(() => {});
+    }
+  });
+
   return {
     applyHostPatch(sc) {
+      if (sc?.roundtable) {
+        renderRoundtable(sc.roundtable);
+        return;
+      }
       const prevAct = state.agentActivity;
       mergeServerState(sc);
       syncOptics();
@@ -1175,6 +1282,7 @@ function boot() {
         for (const act of actors.values()) spawnParticles("heart", 5, act.x, act.y - 36);
       }
     },
+    renderRoundtable,
   };
 }
 
@@ -1208,6 +1316,11 @@ async function init() {
     const caps = app.getHostCapabilities() || {};
     const pingBtn = document.getElementById("chatPingBtn");
     if (pingBtn && caps.message) pingBtn.style.display = "";
+    if (caps.serverTools) {
+      app.callServerTool({ name: "get_ai_group_chat", arguments: {} }).then((r) => {
+        if (r?.structuredContent?.roundtable) ui.renderRoundtable(r.structuredContent.roundtable);
+      }).catch(() => {});
+    }
   } catch {
     // Running standalone in a regular browser or GitHub Pages preview.
   }

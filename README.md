@@ -15,14 +15,18 @@
 
 ---
 
-## What's Included / 核心体验 (v2.0.0)
+## What's Included / 核心体验 (v2.1.0)
 
 1. **Zero-Overlap Liquid Glass Theme Suite（零遮挡深/浅液态玻璃主题）**
    - **`Liquid Glass`** (`dark` & `light`): Translucent `#rrggbbaa` glass surfaces (`card`, `sidebar`), specular refraction rims (`cardBorder`), chromatic prism syntax colors, and clean GPU-composited caustic Home & Chat SVG wallpapers.
    - **`Liquid Glass Clean`** (`dark` & `light`): Identical translucent glass tokens paired with a distraction-free clean chat canvas.
    - **Zero UI Overlap Guarantee**: Removed `chatColumn` floating overlays and corner blobs from all themes and chat SVGs so messages, code blocks, and input bars are never obscured.
 
-2. **12 Mainstream AI Official Mascots × Non-Overlap Liquid Glass Physics（12 大 AI 官方桌宠）**
+2. **Multi-AI Interactive Roundtable & Live `Clawd on Desk` Bridge（多 AI 真机群聊互动 + 桌面伴侣联动）**
+   - **Real Multi-AI Group Chat (`server/multi_ai_bridge.py` + MCP tool `ai_group_chat`)**: Let multiple AI mascots (**大肥鱼 · DeepSeek**, **小克 · Claude**, **哈希仙人 · Codex**, **星灵 · Gemini**, **奇点环 · Grok**, etc.) debate and reply to each other live using real local AI CLI peers (`agent-cast`) with fail-open automatic failover — plus join the conversation yourself anytime from the Liquid Glass Studio **「多 AI 群聊互动 · Multi-AI Roundtable」** panel.
+   - **Live `Clawd on Desk` Desktop Choreography**: Automatically discovers `~/.clawd/runtime.json` and pushes non-blocking `POST /state` events (`working` → `attention`) to [`rullerzhou-afk/clawd-on-desk`](https://github.com/rullerzhou-afk/clawd-on-desk) as each AI speaks, animating multi-pet desktop companions (`Whale-chan`, `Clawd Alive`, `Hash Sage`) side-by-side in real time.
+
+3. **12 Mainstream AI Official Mascots × Non-Overlap Liquid Glass Physics（12 大 AI 官方桌宠）**
    - **100% Original Procedural Vector Art** rendered on Canvas 2D (`src/ai_mascots.js`) and Pillow (`server/desktop_overlay.py`) — zero third-party sprite bitmaps, zero external requests, pure MIT license:
 
 | Mascot ID | Companion Name | AI Brand | Signature Visual |

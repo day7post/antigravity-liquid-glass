@@ -570,6 +570,8 @@ def verify_mcp_and_pet_properties():
             "open_liquid_glass_pet",
             "sync_agent_activity",
             "toggle_desktop_overlay",
+            "ai_group_chat",
+            "get_ai_group_chat",
             "save_pet_state",
         } <= set(tools)
         assert tools["open_liquid_glass_pet"]["title"] == "AI 官方液态桌宠 · Liquid Glass"
@@ -610,9 +612,54 @@ def verify_mcp_and_pet_properties():
         assert persisted["overlayEnabled"] is False
         assert [p["species"] for p in persisted["roster"]] == ["deepseek", "claude", "gemini"]
 
-        # Regression: PID ownership & stale cmd= handling in toggle_desktop_overlay
         store = mcp_srv.PetStore(Path(tmpdir))
         html_path = PDIR / "docs" / "index.html"
+
+        # Verify Multi-AI Roundtable tool + Clawd-on-Desk bridge (deterministic headless CI mode)
+        prev_mock = os.environ.get("LIQUID_GLASS_MOCK_ROUNDTABLE")
+        prev_nobridge = os.environ.get("LIQUID_GLASS_NO_BRIDGE")
+        os.environ["LIQUID_GLASS_MOCK_ROUNDTABLE"] = "1"
+        os.environ["LIQUID_GLASS_NO_BRIDGE"] = "1"
+        try:
+            rt_resp = mcp_srv.handle_rpc(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 102,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "ai_group_chat",
+                        "arguments": {"topic": "液态玻璃多AI协作", "speakers": ["deepseek", "claude", "openai"], "rounds": 1, "reset": True},
+                    },
+                },
+                store,
+                html_path,
+                no_spawn=True,
+            )
+            rt_sc = rt_resp["result"]["structuredContent"]["roundtable"]
+            assert len(rt_sc["messages"]) == 3
+            assert [m["speaker"] for m in rt_sc["messages"]] == ["deepseek", "claude", "openai"]
+            assert (Path(tmpdir) / "roundtable.json").is_file()
+
+            # Property test for _clean_cast_output (bug -> property test: strips CLI banners & meta brackets)
+            import multi_ai_bridge as mb_mod
+            for prefix in ("（先按只读约束查过，推测。）", "(只读模式查过仓库)", ""):
+                for body in ("我最看重零遮挡与高帧率！", "架构边界清楚才好维护～", "A" * 320):
+                    raw_out = f"[cast] running...\n{prefix} {body}\n\n[接下来] 核实提示\n[会话 ID：peer:123]"
+                    cleaned = mb_mod._clean_cast_output(raw_out)
+                    assert "[cast]" not in cleaned and "[接下来]" not in cleaned and "[会话 ID" not in cleaned
+                    assert "只读" not in cleaned and "查过" not in cleaned and "推测" not in cleaned
+                    assert len(cleaned) <= 260 and len(cleaned) > 0
+        finally:
+            if prev_mock is None:
+                os.environ.pop("LIQUID_GLASS_MOCK_ROUNDTABLE", None)
+            else:
+                os.environ["LIQUID_GLASS_MOCK_ROUNDTABLE"] = prev_mock
+            if prev_nobridge is None:
+                os.environ.pop("LIQUID_GLASS_NO_BRIDGE", None)
+            else:
+                os.environ["LIQUID_GLASS_NO_BRIDGE"] = prev_nobridge
+
+        # Regression: PID ownership & stale cmd= handling in toggle_desktop_overlay
         pid_file = Path(tmpdir) / "overlay.pid"
         own_pid = os.getpid()
         prev_no_spawn_env = os.environ.pop("LIQUID_GLASS_NO_SPAWN", None)
@@ -673,7 +720,7 @@ def main():
     verify_no_hardcoded_user_paths()
 
     mf = json.loads((PDIR / "plugin.json").read_text("utf-8"))
-    assert set(mf) <= PKEYS and mf["name"] == "liquid-glass" and mf["version"] == "2.0.0"
+    assert set(mf) <= PKEYS and mf["name"] == "liquid-glass" and mf["version"] == "2.1.0"
     mcp_cfg = json.loads((PDIR / "mcp_config.json").read_text("utf-8"))
     assert "liquid-glass-pet" in mcp_cfg["mcpServers"]
     assert (PDIR / "THIRD_PARTY_NOTICES.md").is_file()

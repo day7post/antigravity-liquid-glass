@@ -1,7 +1,7 @@
 {
   "name": "liquid-glass",
   "displayName": "Liquid Glass UI",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": {
     "name": "day7post",
     "url": "https://github.com/day7post"
@@ -11,11 +11,11 @@
     "type": "git",
     "url": "https://github.com/day7post/antigravity-liquid-glass.git"
   },
-  "description": "Zero-overlap Apple-inspired Liquid Glass UI themes (Dark & Light), 12 mainstream AI official mascots (DeepSeek, Claude, Gemini, OpenAI, Grok, Kimi, Qwen, OpenClaw, GLM, MiniMax, Doubao, Copilot) with non-overlap Liquid Glass physics, Antigravity lifecycle hooks, and native full-screen click-through Windows desktop overlay.",
+  "description": "Zero-overlap Apple-inspired Liquid Glass UI themes (Dark & Light), 12 mainstream AI official mascots with Multi-AI Interactive Roundtable (real local AI CLI peers + live Clawd-on-Desk /state desktop bridge), Antigravity lifecycle hooks, and non-overlap Liquid Glass physics.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
+    "Start a Multi-AI Roundtable with DeepSeek, Claude, and Codex discussing next-gen desktop companions",
     "Open the AI Official Mascots Liquid Glass Studio and invite DeepSeek, Claude, and Gemini",
-    "Enable the full-screen transparent AI mascot desktop overlay docked at window-top",
     "Show me a side-by-side code snippet to preview the zero-overlap Liquid Glass syntax colors"
   ]
 }

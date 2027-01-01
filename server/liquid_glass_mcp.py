@@ -551,6 +551,34 @@ def handle_rpc(msg: dict, store: PetStore, html_path: Path, no_spawn: bool = Fal
                         "_meta": {"ui": {"visibility": ["model", "app"]}},
                     },
                     {
+                        "name": "ai_group_chat",
+                        "title": "Multi-AI Interactive Roundtable & Clawd-on-Desk Bridge",
+                        "description": "Run a real multi-AI interactive group chat turn across 2-4 AI personas using local AI models while choreographing Clawd-on-Desk desktop pets live.",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "topic": {"type": "string", "maxLength": 120},
+                                "speakers": {
+                                    "type": "array",
+                                    "items": {"type": "string", "enum": sorted(AI_MASCOT_SET)},
+                                    "minItems": 2,
+                                    "maxItems": 4,
+                                },
+                                "rounds": {"type": "integer", "minimum": 1, "maximum": 2},
+                                "reset": {"type": "boolean"},
+                                "userMessage": {"type": "string", "maxLength": 200},
+                            },
+                        },
+                        "_meta": {"ui": {"visibility": ["model", "app"]}},
+                    },
+                    {
+                        "name": "get_ai_group_chat",
+                        "title": "Get Multi-AI Group Chat Transcript",
+                        "description": "Load the current Multi-AI interactive roundtable history and Clawd-on-Desk bridge status.",
+                        "inputSchema": {"type": "object"},
+                        "_meta": {"ui": {"visibility": ["app"]}},
+                    },
+                    {
                         "name": "save_pet_state",
                         "title": "Save Liquid Glass Pet State",
                         "description": "Persist AI mascot roster, companion stats, cursor-chase mode, overlay settings, and optical glass parameters.",
@@ -621,6 +649,40 @@ def handle_rpc(msg: dict, store: PetStore, html_path: Path, no_spawn: bool = Fal
                 "result": {
                     "content": [{"type": "text", "text": status}],
                     "structuredContent": st,
+                },
+            }
+
+        if tname == "ai_group_chat":
+            import multi_ai_bridge as mab
+            res_rt = mab.run_multi_ai_roundtable(
+                store.data_dir,
+                topic=targs.get("topic", "") if isinstance(targs.get("topic"), str) else "",
+                speakers=targs.get("speakers") if isinstance(targs.get("speakers"), list) else None,
+                rounds=targs.get("rounds", 1) if isinstance(targs.get("rounds"), int) else 1,
+                reset=bool(targs.get("reset")) if isinstance(targs.get("reset"), bool) else False,
+                user_message=targs.get("userMessage", "") if isinstance(targs.get("userMessage"), str) else "",
+            )
+            lines = [f"- {m['name']} ({m['engine']}): {m['text']}" for m in res_rt.get("newMessages", [])]
+            summary = f"多 AI 群聊完成（{len(lines)} 条新发言 · Clawd联动={'在线' if res_rt.get('clawdBridgeOnline') else '未检测到'}）：\n" + "\n".join(lines)
+            return {
+                "jsonrpc": "2.0",
+                "id": mid,
+                "result": {
+                    "content": [{"type": "text", "text": summary}],
+                    "structuredContent": {"roundtable": res_rt},
+                },
+            }
+
+        if tname == "get_ai_group_chat":
+            import multi_ai_bridge as mab
+            rt_state = mab.RoundtableStore(store.data_dir).load()
+            rt_state["clawdBridgeOnline"] = mab.discover_clawd_port() is not None
+            return {
+                "jsonrpc": "2.0",
+                "id": mid,
+                "result": {
+                    "content": [{"type": "text", "text": f"roundtable: {len(rt_state.get('messages', []))} messages"}],
+                    "structuredContent": {"roundtable": rt_state},
                 },
             }
 
