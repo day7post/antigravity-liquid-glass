@@ -13,7 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 _SERVER_DIR = Path(__file__).resolve().parent
 if str(_SERVER_DIR) not in sys.path:
@@ -473,10 +473,11 @@ def _draw_state_overlay(d: ImageDraw.ImageDraw, cx: float, cy: float, s: float, 
     elif st == "celebrate":
         for i in range(4):
             a = -math.pi * 0.85 + i * math.pi * 0.24
-            dist = s * (0.41 + (0.04 if (fidx + i) % 2 == 0 else 0.0))
-            sx, sy = cx + math.cos(a) * dist, cy + math.sin(a) * dist - s * 0.04
+            dist = s * (0.37 + (0.03 if (fidx + i) % 2 == 0 else 0.0))
+            sx = cx + math.cos(a) * dist
+            sy = max(s * 0.09, cy + math.sin(a) * dist)
             col = _hex_rgba("#FDE047" if i % 2 == 0 else "#F472B6")
-            d.polygon(_four_point_star(sx, sy, s * 0.06, s * 0.02), fill=col)
+            d.polygon(_four_point_star(sx, sy, s * 0.055, s * 0.02), fill=col)
     elif st == "with_ball":
         bx, by, br = cx + s * 0.24, cy + s * 0.14, s * 0.105
         d.ellipse([bx - br, by - br, bx + br, by + br], fill=(125, 211, 252, 255), outline=(255, 255, 255, 255), width=max(1, round(s * 0.02)))
@@ -534,9 +535,6 @@ def render_ai_mascot_image(species: str, state: str = "idle", frame_idx: int = 0
 
     body = Image.new("RGBA", (W, W), (0, 0, 0, 0))
     bd = ImageDraw.Draw(body, "RGBA")
-    # Ground shadow ellipse
-    sh_scale = 0.65 if st == "fall" else (1.1 if st == "sleep" else 0.95)
-    bd.ellipse([cx - s * 0.25 * sh_scale, W * 0.84, cx + s * 0.25 * sh_scale, W * 0.92], fill=(8, 16, 36, 155))
     _DRAWERS[sp](bd, cx, cy, s, st, t)
     if facing < 0:
         body = body.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -547,6 +545,109 @@ def render_ai_mascot_image(species: str, state: str = "idle", frame_idx: int = 0
 
     scaled = body.resize((sz, sz), Image.Resampling.LANCZOS)
     return _apply_chroma_safety_rgba(scaled)
+
+
+_EMOJI_FALLBACK = {
+    "🎉": "★",
+    "✨": "★",
+    "💖": "☆",
+    "❤️": "☆",
+    "🫧": "○",
+    "🔮": "◆",
+    "⚡": "★",
+}
+_FONT_CACHE: dict[int, object] = {}
+
+
+def sanitize_bubble_text(text: str) -> str:
+    """Replace monochrome-unfriendly color emoji with crisp symbols and clamp length."""
+    if not isinstance(text, str):
+        return ""
+    out = []
+    for ch in text.strip():
+        if ch in _EMOJI_FALLBACK:
+            out.append(_EMOJI_FALLBACK[ch])
+        elif ord(ch) <= 0xFFFF and ch not in ("\ufe0f", "\u200d"):
+            out.append(ch)
+    cleaned = "".join(out).strip()
+    return cleaned[:28]
+
+
+def _load_cjk_font(px_size: int):
+    cached = _FONT_CACHE.get(px_size)
+    if cached is not None:
+        return cached
+    candidates = [
+        "msyh.ttc",
+        "msyhbd.ttc",
+        "simhei.ttf",
+        "segoeui.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    ]
+    if sys.platform == "win32":
+        windir = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+        candidates = [str(windir / name) for name in ("msyh.ttc", "msyhbd.ttc", "simhei.ttf", "segoeui.ttf")] + candidates
+    for path in candidates:
+        try:
+            font = ImageFont.truetype(path, px_size)
+            _FONT_CACHE[px_size] = font
+            return font
+        except Exception:
+            continue
+    font = ImageFont.load_default()
+    _FONT_CACHE[px_size] = font
+    return font
+
+
+def render_speech_bubble_image(text: str) -> Image.Image:
+    """Render a 2x-supersampled frosted Liquid Glass rounded pill sized strictly to measured text bbox."""
+    clean = sanitize_bubble_text(text) or "..."
+    ss = 2
+    font = _load_cjk_font(12 * ss)
+    probe = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(probe, "RGBA")
+    bbox = pd.textbbox((0, 0), clean, font=font)
+    tw = max(16 * ss, bbox[2] - bbox[0])
+    th = max(12 * ss, bbox[3] - bbox[1])
+
+    pad_x = 16 * ss
+    pad_y = 7 * ss
+    W = tw + pad_x * 2
+    H = max(28 * ss, th + pad_y * 2)
+    rad = H // 2
+
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    # Crisp Liquid Glass frosted pearl pill with soft cyan specular border
+    d.rounded_rectangle([1, 1, W - 2, H - 2], radius=rad, fill=(246, 251, 255, 255), outline=(125, 200, 245, 255), width=max(2, ss))
+    # Subtle top glass sheen highlight
+    d.rounded_rectangle([4, 3, W - 5, max(6, H // 2)], radius=max(4, rad - 3), fill=(255, 255, 255, 190))
+    # Center measured glyph bbox cleanly inside pill (zero overflow, zero ClearType chroma fringe)
+    tx = (W - tw) * 0.5 - bbox[0]
+    ty = (H - th) * 0.5 - bbox[1]
+    d.text((tx, ty), clean, font=font, fill=(15, 28, 52, 255))
+
+    out_w = max(44, (W + 1) // ss)
+    out_h = max(26, (H + 1) // ss)
+    scaled = img.resize((out_w, out_h), Image.Resampling.LANCZOS)
+    return _apply_chroma_safety_rgba(scaled)
+
+
+def separate_pets_horizontally(pets: list[dict], width: float, min_gap: float = 92.0, margin: float = 44.0) -> None:
+    """Gently separate pets sharing the same vertical band so mascots never visually collide."""
+    if len(pets) <= 1:
+        return
+    ordered = sorted(pets, key=lambda p: p["x"])
+    for i in range(len(ordered) - 1):
+        a, b = ordered[i], ordered[i + 1]
+        if abs(a["y"] - b["y"]) > 42.0:
+            continue
+        dx = b["x"] - a["x"]
+        if dx < min_gap:
+            push = (min_gap - dx) * 0.5
+            a["x"] = max(margin, min(width - margin, a["x"] - push))
+            b["x"] = max(margin, min(width - margin, b["x"] + push))
 
 
 def render_glass_ball_image(radius: int = 12) -> Image.Image:
@@ -706,6 +807,21 @@ def run_self_test() -> None:
 
     ball = render_glass_ball_image(12)
     assert ball.mode == "RGBA" and _check_zero_chroma_holes(ball) and _has_opaque_pixels(ball)
+
+    # Verify Liquid Glass speech bubble renderer handles CJK, ASCII, and emoji without overflow or chroma holes
+    for sample in ("本轮任务完成 🎉", "星环发出微光 ~", "执行 edit_file...", "A" * 40):
+        bimg = render_speech_bubble_image(sample)
+        assert bimg.mode == "RGBA" and bimg.size[0] >= 44 and bimg.size[1] >= 26
+        assert _check_zero_chroma_holes(bimg) and _has_opaque_pixels(bimg)
+        # Rounded corners must remain transparent outside the pill silhouette
+        assert bimg.getpixel((0, 0))[3] == 0 and bimg.getpixel((bimg.size[0] - 1, 0))[3] == 0
+
+    # Verify horizontal pet separation invariant prevents overlapping mascots
+    crowded = [{"x": 500.0, "y": 700.0}, {"x": 505.0, "y": 700.0}, {"x": 510.0, "y": 700.0}]
+    for _ in range(12):
+        separate_pets_horizontally(crowded, 1280.0, min_gap=92.0)
+    xs = sorted(p["x"] for p in crowded)
+    assert xs[1] - xs[0] >= 88.0 and xs[2] - xs[1] >= 88.0, f"Pets stayed overlapped: {xs}"
 
     # Property check compute_safe_bubble_pos across corners, top-docked flips, and neighbor collisions
     work = (0, 0, 1280, 720)
@@ -881,12 +997,14 @@ class DesktopOverlayApp:
         self._write_own_pid()
 
         self._sprite_cache: dict[tuple, object] = {}
+        self._bubble_cache: dict[str, tuple[object, int, int]] = {}
         self.ball_photo = ImageTk.PhotoImage(rgba_to_chroma_rgb(render_glass_ball_image(12)))
         self.ball_item = self.canvas.create_image(-100, -100, image=self.ball_photo, state="hidden")
         self.ball = {"active": False, "x": self.width * 0.5, "y": 80.0, "vx": 220.0, "vy": -80.0, "r": 13.0}
 
         self.state = self.store.load()
         self.last_mtime_ns = self._state_mtime_ns()
+        self.last_agent_msg = self.state.get("agentMessage", "").strip()
         init_cmd, self.last_cmd_seq = _initial_cmd_to_dispatch(self.state)
         self.last_fg_poll = 0.0
         self.last_file_poll = 0.0
@@ -959,28 +1077,42 @@ class DesktopOverlayApp:
             self._sprite_cache[key] = photo
         return key, photo
 
+    def _get_bubble_photo(self, text: str):
+        clean = sanitize_bubble_text(text) or "..."
+        cached = self._bubble_cache.get(clean)
+        if cached is not None:
+            return cached
+        if len(self._bubble_cache) >= 48:
+            self._bubble_cache.clear()
+        rgba = render_speech_bubble_image(clean)
+        photo = self.ImageTk.PhotoImage(rgba_to_chroma_rgb(rgba))
+        entry = (photo, rgba.size[0], rgba.size[1])
+        self._bubble_cache[clean] = entry
+        return entry
+
     def _sync_roster(self, roster: list[dict]) -> None:
         keep_ids = {p["id"] for p in roster}
         for pid in list(self.pets):
             if pid not in keep_ids:
                 item = self.pets.pop(pid)
-                for cid in (item["img_id"], item["bub_bg"], item["bub_txt"]):
+                for cid in (item["img_id"], item["bub_img"]):
                     self.canvas.delete(cid)
 
-        spacing = min(132, max(84, (self.width - 160) / max(1, len(roster))))
-        start_x = self.width * 0.5 - spacing * (len(roster) - 1) * 0.5
+        # Spawn calmly in the lower-right quiet margin away from Antigravity's centered composer
+        spacing = 104.0
+        right_anchor = max(120.0, self.width - 76.0)
+        start_x = max(56.0, right_anchor - spacing * (len(roster) - 1))
         for idx, entry in enumerate(roster):
             pid = entry["id"]
             if pid in self.pets:
                 self.pets[pid]["species"] = entry["species"]
                 self.pets[pid]["name"] = entry["name"]
                 continue
-            x = start_x + idx * spacing
+            x = min(self.width - 56.0, start_x + idx * spacing)
             y = self._target_floor_y(x)
             key, photo = self._get_photo(entry["species"], "idle", 0, 1)
             img_id = self.canvas.create_image(x, y - self.pet_size * 0.5, image=photo)
-            bub_bg = self.canvas.create_rectangle(0, 0, 1, 1, fill="#1E293B", outline="#94A3B8", width=1, state="hidden")
-            bub_txt = self.canvas.create_text(0, 0, text="", fill="#F8FAFC", font=("Microsoft YaHei UI", 9), state="hidden")
+            bub_img = self.canvas.create_image(-200, -200, state="hidden")
             self.pets[pid] = {
                 "id": pid,
                 "species": entry["species"],
@@ -991,17 +1123,17 @@ class DesktopOverlayApp:
                 "vy": 0.0,
                 "facing": 1 if idx % 2 == 0 else -1,
                 "pose": "idle",
-                "timer": 1.2 + idx * 0.7,
+                "timer": 1.4 + idx * 0.7,
                 "frame_t": idx * 0.2,
                 "frame_idx": 0,
                 "ball_timer": 0.0,
                 "perched": self.state["dockEdge"] == "window-top",
                 "speech": "",
                 "speech_timer": 0.0,
+                "bub_key": "",
                 "img_id": img_id,
                 "img_key": key,
-                "bub_bg": bub_bg,
-                "bub_txt": bub_txt,
+                "bub_img": bub_img,
             }
 
     def _target_floor_y(self, x: float, pet: dict | None = None) -> float:
@@ -1205,6 +1337,14 @@ class DesktopOverlayApp:
                 if st["agentActivity"] != prev_act:
                     for pet in self.pets.values():
                         pet["timer"] = 0.0
+                new_agent_msg = st.get("agentMessage", "").strip()
+                if new_agent_msg and new_agent_msg != self.last_agent_msg:
+                    self.last_agent_msg = new_agent_msg
+                    first_pet = next(iter(self.pets.values()), None)
+                    if first_pet is not None:
+                        self._set_speech(first_pet, new_agent_msg, 2.8)
+                elif not new_agent_msg:
+                    self.last_agent_msg = ""
                 if st["cmdSeq"] > self.last_cmd_seq or (st["cmdSeq"] != self.last_cmd_seq and st["overlayCmd"]):
                     self.last_cmd_seq = st["cmdSeq"]
                     self._dispatch_overlay_cmd(st["overlayCmd"])
@@ -1277,6 +1417,20 @@ class DesktopOverlayApp:
         work_rel = (0, 0, self.width, self.height)
 
         pet_list = list(self.pets.values())
+        free_pets = [p for p in pet_list if self.drag_pet_id != p["id"]]
+        if not self.state["cursorChase"]:
+            separate_pets_horizontally(free_pets, self.width, min_gap=96.0, margin=48.0)
+
+        # Show at most ONE active speech bubble at a time (freshest timer) so screen stays clutter-free
+        for p in pet_list:
+            if p["speech_timer"] > 0:
+                p["speech_timer"] = max(0.0, p["speech_timer"] - dt)
+        bubble_owner = max(
+            (p for p in pet_list if p["speech_timer"] > 0 and p["speech"]),
+            key=lambda p: p["speech_timer"],
+            default=None,
+        )
+
         for idx, pet in enumerate(pet_list):
             if self.drag_pet_id == pet["id"]:
                 pass
@@ -1371,23 +1525,19 @@ class DesktopOverlayApp:
                 self.canvas.itemconfigure(pet["img_id"], image=photo)
             self.canvas.coords(pet["img_id"], pet["x"], pet["y"] - self.pet_size * 0.5)
 
-            # Speech bubble: explicit pet chirp > primary mascot live hook status
-            if pet["speech_timer"] > 0:
-                pet["speech_timer"] = max(0.0, pet["speech_timer"] - dt)
-            show_text = pet["speech"] if pet["speech_timer"] > 0 else (agent_msg if idx == 0 else "")
-            if show_text:
-                text_w = sum(13 if ord(ch) > 127 else 7 for ch in show_text)
-                bw = max(84, min(300, 26 + text_w))
-                bh = 26
+            # Clean frosted Liquid Glass pill bubble (at most 1 visible on screen, exact measured bbox)
+            if bubble_owner is pet:
+                clean_txt = sanitize_bubble_text(pet["speech"])
+                bphoto, bw, bh = self._get_bubble_photo(clean_txt)
                 bpos = compute_safe_bubble_pos(pet["x"], pet["y"], self.pet_size, bw, bh, work_rel, placed_bubbles)
                 placed_bubbles.append((bpos["x"], bpos["y"], bpos["x"] + bpos["w"], bpos["y"] + bpos["h"]))
-                self.canvas.coords(pet["bub_bg"], bpos["x"], bpos["y"], bpos["x"] + bpos["w"], bpos["y"] + bpos["h"])
-                self.canvas.coords(pet["bub_txt"], bpos["x"] + bpos["w"] * 0.5, bpos["y"] + bpos["h"] * 0.5)
-                self.canvas.itemconfigure(pet["bub_txt"], text=show_text, state="normal")
-                self.canvas.itemconfigure(pet["bub_bg"], state="normal")
+                if pet["bub_key"] != clean_txt:
+                    pet["bub_key"] = clean_txt
+                    self.canvas.itemconfigure(pet["bub_img"], image=bphoto)
+                self.canvas.coords(pet["bub_img"], bpos["x"] + bw * 0.5, bpos["y"] + bh * 0.5)
+                self.canvas.itemconfigure(pet["bub_img"], state="normal")
             else:
-                self.canvas.itemconfigure(pet["bub_bg"], state="hidden")
-                self.canvas.itemconfigure(pet["bub_txt"], state="hidden")
+                self.canvas.itemconfigure(pet["bub_img"], state="hidden")
 
         # Update floating heart particles
         alive_hearts = []
