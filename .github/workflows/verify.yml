@@ -1,4 +1,4 @@
-name: Verify Theme Schema & WCAG Contrast
+name: Verify Theme Schema, Mascots & WCAG Contrast
 
 on:
   push:
@@ -13,5 +13,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Schema, SVG Security & WCAG Property Tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Pillow for headless desktop overlay self-test
+        run: python -m pip install --upgrade pip pillow
+      - name: Run Physics, Zero-Overlap Themes, Hooks, MCP Server, Overlay & Bundle Verification
         run: python tests/verify_liquid_glass.py

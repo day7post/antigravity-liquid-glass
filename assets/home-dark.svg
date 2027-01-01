@@ -1,169 +1,99 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
     <style>
-      .caustic-a { transform-origin: 520px 340px; animation: driftA 16s ease-in-out infinite alternate; }
-      .caustic-b { transform-origin: 1120px 400px; animation: driftB 20s ease-in-out infinite alternate; }
-      .lens-float { transform-origin: 800px 310px; animation: floatLens 12s ease-in-out infinite alternate; }
-      .sheen-sweep { animation: sweep 9s ease-in-out infinite; }
-      .pet-bob { transform-origin: 1165px 285px; animation: petBob 3.4s ease-in-out infinite; }
-      .pet-tail { transform-origin: 1218px 314px; animation: tailWag 2.1s ease-in-out infinite alternate; }
-      .pet-eyes { transform-origin: 1165px 286px; animation: blink 5.2s infinite; }
-      .bub-1 { animation: riseA 6.5s ease-in-out infinite; }
-      .bub-2 { animation: riseB 8.2s ease-in-out infinite 1.8s; }
+      .caustic-a { transform-origin: 540px 360px; animation: driftA 18s ease-in-out infinite alternate; }
+      .caustic-b { transform-origin: 1060px 420px; animation: driftB 22s ease-in-out infinite alternate; }
+      .aurora-core { transform-origin: 800px 460px; animation: floatAurora 14s ease-in-out infinite alternate; }
+      .aurora-sheen { transform-origin: 800px 460px; animation: sweepSheen 10s ease-in-out infinite alternate; }
       @keyframes driftA {
-        0% { transform: translate3d(-55px, -24px, 0) scale(0.98); }
-        100% { transform: translate3d(65px, 32px, 0) scale(1.10); }
+        0% { transform: translate3d(-48px, -22px, 0) scale(0.98); }
+        100% { transform: translate3d(58px, 28px, 0) scale(1.09); }
       }
       @keyframes driftB {
-        0% { transform: translate3d(55px, 24px, 0) scale(1.06); }
-        100% { transform: translate3d(-60px, -30px, 0) scale(0.95); }
+        0% { transform: translate3d(48px, 24px, 0) scale(1.05); }
+        100% { transform: translate3d(-54px, -26px, 0) scale(0.96); }
       }
-      @keyframes floatLens {
-        0% { transform: translate3d(0px, -12px, 0) rotate(-2.2deg); }
-        100% { transform: translate3d(0px, 14px, 0) rotate(1.8deg); }
+      @keyframes floatAurora {
+        0% { transform: translate3d(0px, -10px, 0) scale(0.99); }
+        100% { transform: translate3d(0px, 12px, 0) scale(1.02); }
       }
-      @keyframes sweep {
-        0%, 100% { transform: translate3d(-180px, 0, 0); opacity: 0.35; }
-        50% { transform: translate3d(180px, 0, 0); opacity: 0.85; }
-      }
-      @keyframes petBob {
-        0%, 100% { transform: translate3d(0, 0px, 0) scale(1, 1); }
-        50% { transform: translate3d(0, -14px, 0) scale(1.03, 0.97); }
-      }
-      @keyframes tailWag {
-        0% { transform: rotate(-14deg); }
-        100% { transform: rotate(18deg); }
-      }
-      @keyframes blink {
-        0%, 44%, 48%, 94%, 98%, 100% { transform: scaleY(1); }
-        46%, 96% { transform: scaleY(0.12); }
-      }
-      @keyframes riseA {
-        0% { transform: translate3d(0, 12px, 0) scale(0.8); opacity: 0; }
-        30% { opacity: 0.85; }
-        100% { transform: translate3d(-18px, -68px, 0) scale(1.15); opacity: 0; }
-      }
-      @keyframes riseB {
-        0% { transform: translate3d(0, 10px, 0) scale(0.75); opacity: 0; }
-        35% { opacity: 0.78; }
-        100% { transform: translate3d(20px, -78px, 0) scale(1.2); opacity: 0; }
+      @keyframes sweepSheen {
+        0% { transform: translate3d(-110px, 0px, 0) scale(0.96); opacity: 0.42; }
+        100% { transform: translate3d(110px, 0px, 0) scale(1.04); opacity: 0.80; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .caustic-a, .caustic-b, .lens-float, .sheen-sweep, .pet-bob, .pet-tail, .pet-eyes, .bub-1, .bub-2 { animation: none !important; }
+        .caustic-a, .caustic-b, .aurora-core, .aurora-sheen { animation: none !important; }
       }
     </style>
 
-    <radialGradient id="bgBase" cx="50%" cy="28%" r="80%">
+    <radialGradient id="bgBase" cx="50%" cy="32%" r="82%">
       <stop offset="0%" stop-color="#0E1E38"/>
-      <stop offset="55%" stop-color="#081020"/>
+      <stop offset="56%" stop-color="#081020"/>
       <stop offset="100%" stop-color="#070B14"/>
     </radialGradient>
     <radialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38"/>
-      <stop offset="48%" stop-color="#0EA5E9" stop-opacity="0.15"/>
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#0EA5E9" stop-opacity="0.13"/>
       <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="orbIris" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.32"/>
-      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.12"/>
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.28"/>
+      <stop offset="52%" stop-color="#6366F1" stop-opacity="0.11"/>
       <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="orbAqua" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.26"/>
-      <stop offset="55%" stop-color="#14B8A6" stop-opacity="0.08"/>
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#14B8A6" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="auroraHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5CE1FF" stop-opacity="0.20"/>
+      <stop offset="46%" stop-color="#818CF8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="glassSurface" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E0F7FF" stop-opacity="0.16"/>
-      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.12"/>
+      <stop offset="0%" stop-color="#E0F7FF" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.10"/>
     </linearGradient>
     <linearGradient id="rimCyanViolet" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#CFFAFE" stop-opacity="0.62"/>
-      <stop offset="35%" stop-color="#38BDF8" stop-opacity="0.26"/>
-      <stop offset="70%" stop-color="#818CF8" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.42"/>
+      <stop offset="0%" stop-color="#CFFAFE" stop-opacity="0.50"/>
+      <stop offset="38%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="72%" stop-color="#818CF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.34"/>
     </linearGradient>
     <linearGradient id="topSheen" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="nekoGlass" cx="35%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
-      <stop offset="38%" stop-color="#7DD3FC" stop-opacity="0.34"/>
-      <stop offset="75%" stop-color="#818CF8" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.38"/>
-    </radialGradient>
     <filter id="liquidRefract" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="11" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="2" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </defs>
 
   <rect width="1600" height="1000" fill="url(#bgBase)"/>
 
   <g class="caustic-a">
-    <ellipse cx="470" cy="290" rx="530" ry="340" fill="url(#orbCyan)"/>
-    <ellipse cx="760" cy="200" rx="390" ry="230" fill="url(#orbAqua)"/>
+    <ellipse cx="500" cy="360" rx="540" ry="350" fill="url(#orbCyan)"/>
+    <ellipse cx="800" cy="240" rx="410" ry="230" fill="url(#orbAqua)"/>
   </g>
   <g class="caustic-b">
-    <ellipse cx="1140" cy="330" rx="510" ry="330" fill="url(#orbIris)"/>
-    <ellipse cx="920" cy="450" rx="430" ry="250" fill="url(#orbCyan)"/>
+    <ellipse cx="1100" cy="400" rx="520" ry="340" fill="url(#orbIris)"/>
+    <ellipse cx="800" cy="600" rx="440" ry="250" fill="url(#orbCyan)"/>
   </g>
 
-  <g filter="url(#liquidRefract)" opacity="0.62">
-    <path d="M -100 310 C 320 150, 680 450, 1080 250 C 1320 130, 1520 270, 1720 190" fill="none" stroke="#5CE1FF" stroke-opacity="0.28" stroke-width="2.6"/>
-    <path d="M -80 420 C 360 260, 740 530, 1160 320 C 1380 210, 1540 340, 1700 280" fill="none" stroke="#C084FC" stroke-opacity="0.24" stroke-width="2.2"/>
+  <g filter="url(#liquidRefract)" opacity="0.56">
+    <path d="M -120 490 C 260 280, 560 660, 800 470 C 1040 280, 1340 620, 1720 410" fill="none" stroke="#5CE1FF" stroke-opacity="0.26" stroke-width="2.6"/>
+    <path d="M -120 560 C 280 350, 580 710, 800 520 C 1020 330, 1320 670, 1720 470" fill="none" stroke="#C084FC" stroke-opacity="0.22" stroke-width="2.0"/>
   </g>
 
-  <g class="lens-float">
-    <rect x="310" y="120" width="980" height="350" rx="175" fill="url(#glassSurface)" stroke="url(#rimCyanViolet)" stroke-width="1.8"/>
-    <g class="sheen-sweep">
-      <ellipse cx="800" cy="176" rx="280" ry="38" fill="url(#topSheen)"/>
+  <g class="aurora-core">
+    <ellipse cx="800" cy="460" rx="520" ry="280" fill="url(#auroraHalo)"/>
+    <ellipse cx="800" cy="460" rx="420" ry="185" fill="url(#glassSurface)" stroke="url(#rimCyanViolet)" stroke-width="1.6"/>
+    <ellipse cx="800" cy="460" rx="285" ry="126" fill="url(#glassSurface)" stroke="url(#rimCyanViolet)" stroke-width="1.1" opacity="0.72"/>
+    <g class="aurora-sheen">
+      <ellipse cx="800" cy="370" rx="240" ry="34" fill="url(#topSheen)"/>
     </g>
-    <rect x="195" y="225" width="230" height="114" rx="57" fill="url(#glassSurface)" stroke="url(#rimCyanViolet)" stroke-width="1.3" opacity="0.75"/>
-  </g>
-
-  <!-- Animated Liquid Glass Companion Pet (Mochi Neko) perched on right glass aura -->
-  <g class="pet-bob">
-    <!-- Floating bubble & crystal heart particles -->
-    <g class="bub-1">
-      <circle cx="1105" cy="222" r="10" fill="url(#topSheen)" stroke="#BAE6FD" stroke-opacity="0.7" stroke-width="1.3"/>
-      <circle cx="1102" cy="219" r="2.5" fill="#FFFFFF" opacity="0.8"/>
-    </g>
-    <g class="bub-2">
-      <path d="M 1222 216 C 1222 211, 1215 211, 1215 216 C 1215 221, 1222 225, 1222 228 C 1222 225, 1229 221, 1229 216 C 1229 211, 1222 211, 1222 216 Z" fill="#FF8EC7" fill-opacity="0.65" stroke="#FFE4F2" stroke-width="1"/>
-    </g>
-
-    <!-- Soft glass shadow cushion -->
-    <ellipse cx="1165" cy="346" rx="56" ry="12" fill="#38BDF8" opacity="0.18"/>
-
-    <!-- Wagging liquid glass tail -->
-    <g class="pet-tail">
-      <path d="M 1214 314 C 1244 308, 1252 278, 1232 270 C 1218 265, 1214 286, 1206 298" fill="none" stroke="url(#rimCyanViolet)" stroke-width="10" stroke-linecap="round"/>
-    </g>
-
-    <!-- Translucent crystal cat ears -->
-    <path d="M 1118 264 L 1108 224 Q 1107 216 1115 220 L 1144 242 Z" fill="url(#nekoGlass)" stroke="#E0F9FF" stroke-opacity="0.78" stroke-width="1.8"/>
-    <path d="M 1212 264 L 1222 224 Q 1223 216 1215 220 L 1186 242 Z" fill="url(#nekoGlass)" stroke="#E0F9FF" stroke-opacity="0.78" stroke-width="1.8"/>
-
-    <!-- Squishy refractive Mochi body -->
-    <rect x="1104" y="238" width="122" height="98" rx="49" fill="url(#nekoGlass)" stroke="url(#rimCyanViolet)" stroke-width="2.2"/>
-    <ellipse cx="1160" cy="254" rx="40" ry="12" fill="url(#topSheen)"/>
-
-    <!-- Blinking eyes, rosy glass cheeks & happy cat mouth -->
-    <g class="pet-eyes">
-      <ellipse cx="1143" cy="286" rx="6.5" ry="8" fill="#061224"/>
-      <circle cx="1141" cy="283" r="2.4" fill="#FFFFFF"/>
-      <ellipse cx="1187" cy="286" rx="6.5" ry="8" fill="#061224"/>
-      <circle cx="1185" cy="283" r="2.4" fill="#FFFFFF"/>
-    </g>
-    <ellipse cx="1129" cy="296" rx="7.5" ry="3.8" fill="#FF7EB6" opacity="0.55"/>
-    <ellipse cx="1201" cy="296" rx="7.5" ry="3.8" fill="#FF7EB6" opacity="0.55"/>
-    <path d="M 1157 294 Q 1161 299 1165 294 Q 1169 299 1173 294" fill="none" stroke="#061224" stroke-width="2.4" stroke-linecap="round"/>
-
-    <!-- Little glass paws -->
-    <ellipse cx="1138" cy="333" rx="11" ry="6.5" fill="url(#nekoGlass)" stroke="#E0F9FF" stroke-opacity="0.7" stroke-width="1.4"/>
-    <ellipse cx="1192" cy="333" rx="11" ry="6.5" fill="url(#nekoGlass)" stroke="#E0F9FF" stroke-opacity="0.7" stroke-width="1.4"/>
   </g>
 </svg>

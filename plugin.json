@@ -1,7 +1,7 @@
 {
   "name": "liquid-glass",
   "displayName": "Liquid Glass UI",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": {
     "name": "day7post",
     "url": "https://github.com/day7post"
@@ -11,11 +11,11 @@
     "type": "git",
     "url": "https://github.com/day7post/antigravity-liquid-glass.git"
   },
-  "description": "Apple-inspired Liquid Glass UI themes (Dark & Light) for Google Antigravity with translucent glass surfaces, specular refraction rims, prismatic syntax colors, and GPU-composited caustic SVG wallpapers.",
+  "description": "Zero-overlap Apple-inspired Liquid Glass UI themes (Dark & Light), 12 mainstream AI official mascots (DeepSeek, Claude, Gemini, OpenAI, Grok, Kimi, Qwen, OpenClaw, GLM, MiniMax, Doubao, Copilot) with non-overlap Liquid Glass physics, Antigravity lifecycle hooks, and native full-screen click-through Windows desktop overlay.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Show me a side-by-side code snippet to preview the Liquid Glass syntax colors",
-    "Tune the Liquid Glass card translucency or accent glow",
-    "Create a standalone web demo with live SVG feDisplacementMap Liquid Glass lenses"
+    "Open the AI Official Mascots Liquid Glass Studio and invite DeepSeek, Claude, and Gemini",
+    "Enable the full-screen transparent AI mascot desktop overlay docked at window-top",
+    "Show me a side-by-side code snippet to preview the zero-overlap Liquid Glass syntax colors"
   ]
 }
